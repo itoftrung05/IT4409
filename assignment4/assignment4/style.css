@@ -1,0 +1,543 @@
+/* =====================================================================
+   Blakletterpress — Trang Giới thiệu
+   Bài tập 4: CSS responsive cho trang-goc.html (KHÔNG sửa HTML)
+   Mobile-first: viết cho màn hình nhỏ trước, rồi mở rộng bằng @media
+   - < 600px  : 1 cột
+   - ≥ 600px  : thẻ giá trị / đội ngũ 3 cột, form 2 cột, footer 2 cột
+   - ≥ 960px  : nội dung chính + sidebar 2 cột, footer 4 cột
+   ===================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=UnifrakturCook:wght@700&display=swap");
+
+/* ---------- 1. Biến màu & cơ bản ---------- */
+:root {
+	--ink: #2a0806;          /* nâu mực in */
+	--ink-soft: #5b2a14;
+	--paper: #fffaf0;        /* giấy kem */
+	--paper-2: #fbefd6;
+	--gold: #b8792f;
+	--gold-light: #e9b56a;
+	--text: #3b2a1c;
+	--muted: #7a5d42;
+	--radius: 10px;
+	--shadow: 0 6px 18px rgba(90, 45, 10, .12);
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	scroll-behavior: smooth;
+	scroll-padding-top: 72px; /* bấm menu không bị thanh nav che tiêu đề */
+}
+
+body {
+	margin: 0;
+	font-family: "Lora", Georgia, "Times New Roman", serif;
+	font-size: 16px;
+	line-height: 1.7;
+	color: var(--text);
+	background: #fed48d url("images/bg-body.png") repeat-x top;
+}
+
+img {
+	max-width: 100%;
+	height: auto;
+	display: block;
+}
+
+a {
+	color: var(--ink-soft);
+}
+
+a:hover {
+	color: var(--gold);
+}
+
+h1, h2, h3 {
+	color: var(--ink);
+	line-height: 1.25;
+	margin: 0 0 .6em;
+}
+
+h1 { font-size: 1.9rem; }
+h2 { font-size: 1.45rem; }
+h3 { font-size: 1.1rem; }
+
+p { margin: 0 0 1em; }
+
+ul { margin: 0; padding: 0; list-style: none; }
+
+:focus-visible {
+	outline: 3px solid var(--gold);
+	outline-offset: 2px;
+}
+
+/* ---------- 2. Header ---------- */
+.site-header {
+	text-align: center;
+	padding: 24px 16px 0;
+}
+
+/* Logo BLP: dùng ảnh nền, ẩn chữ nhưng vẫn giữ cho trình đọc màn hình/SEO */
+.site-name {
+	display: block;
+	width: 200px;
+	height: 90px;
+	margin: 0 auto;
+	background: url("images/logo.png") no-repeat center / contain;
+	text-indent: -9999px;
+	overflow: hidden;
+}
+
+.tagline {
+	margin: 8px 0 16px;
+	font-style: italic;
+	color: var(--ink-soft);
+	letter-spacing: .5px;
+}
+
+/* Thanh menu dính khi cuộn */
+.main-nav {
+	position: sticky;
+	top: 0;
+	z-index: 10;
+	margin: 0 -16px;
+	background: var(--ink);
+	box-shadow: 0 3px 10px rgba(0, 0, 0, .25);
+}
+
+.main-nav ul {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr); /* mobile: 2 x 2 */
+	max-width: 1100px;
+	margin: 0 auto;
+}
+
+.main-nav a {
+	display: block;
+	padding: 12px 8px;
+	color: #fbe3c0;
+	text-decoration: none;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 1px;
+	font-size: .85rem;
+	border-bottom: 3px solid transparent;
+	transition: background .2s, border-color .2s;
+}
+
+.main-nav a:hover,
+.main-nav a:focus-visible {
+	background: #4a1410;
+	border-bottom-color: var(--gold-light);
+	color: #fff;
+}
+
+/* ---------- 3. Bố cục chính ---------- */
+.layout {
+	max-width: 1100px;
+	margin: 24px auto;
+	padding: 0 16px;
+	display: grid;
+	gap: 24px;
+}
+
+main {
+	display: grid;
+	gap: 24px;
+	min-width: 0; /* tránh tràn khi ở trong grid */
+}
+
+/* Mỗi khối nội dung là một "tờ giấy" */
+main > article,
+main > section,
+.sidebar {
+	background: var(--paper);
+	border: 1px solid #ecd3a8;
+	border-radius: var(--radius);
+	box-shadow: var(--shadow);
+	padding: 24px 20px;
+}
+
+main > section > h2,
+.sidebar h2 {
+	position: relative;
+	padding-bottom: 10px;
+}
+
+/* gạch chân vàng dưới tiêu đề mục */
+main > section > h2::after,
+.sidebar h2::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	bottom: 0;
+	width: 56px;
+	height: 3px;
+	border-radius: 2px;
+	background: var(--gold);
+}
+
+/* ---------- 4. Giới thiệu ---------- */
+#gioi-thieu h1 {
+	font-family: "UnifrakturCook", "Lora", serif;
+	font-weight: 700;
+	font-size: 2.1rem;
+	letter-spacing: .5px;
+}
+
+figure {
+	margin: 0 0 20px;
+}
+
+figure img {
+	width: 100%;
+	aspect-ratio: 16 / 8;
+	object-fit: cover;
+	border-radius: 8px;
+}
+
+figcaption {
+	margin-top: 8px;
+	font-size: .9rem;
+	font-style: italic;
+	color: var(--muted);
+	text-align: center;
+}
+
+#gioi-thieu strong {
+	color: var(--ink-soft);
+}
+
+/* ---------- 5. Giá trị cốt lõi ---------- */
+.value-list {
+	display: grid;
+	gap: 16px;
+	counter-reset: value;
+}
+
+.value-card {
+	position: relative;
+	padding: 20px 18px 16px;
+	background: var(--paper-2);
+	border-top: 4px solid var(--gold);
+	border-radius: 8px;
+	counter-increment: value;
+	transition: transform .2s, box-shadow .2s;
+}
+
+/* số thứ tự 01, 02, 03 tạo bằng CSS counter */
+.value-card::before {
+	content: "0" counter(value);
+	position: absolute;
+	top: 10px;
+	right: 14px;
+	font-size: 1.8rem;
+	font-weight: 700;
+	color: rgba(184, 121, 47, .3);
+}
+
+.value-card:hover {
+	transform: translateY(-4px);
+	box-shadow: var(--shadow);
+}
+
+.value-card p {
+	margin: 0;
+	color: var(--muted);
+}
+
+/* ---------- 6. Đội ngũ ---------- */
+.team-list {
+	display: grid;
+	gap: 16px;
+}
+
+.member {
+	display: grid;          /* mobile: ảnh bên trái, tên + chức vụ xếp dọc bên phải */
+	grid-template-columns: 72px 1fr;
+	column-gap: 16px;
+	align-items: center;
+	padding: 14px;
+	background: var(--paper-2);
+	border-radius: 8px;
+}
+
+.member img {
+	grid-row: 1 / 3;
+	width: 72px;
+	height: 72px;
+	border-radius: 50%;
+	object-fit: cover;
+	border: 3px solid var(--gold-light);
+}
+
+.member h3 {
+	margin: 0 0 2px;
+	align-self: end;
+}
+
+.member p {
+	align-self: start;
+}
+
+.member p {
+	margin: 0;
+	font-size: .9rem;
+	color: var(--muted);
+}
+
+/* ---------- 7. Form liên hệ ---------- */
+.contact-form {
+	display: grid;
+	gap: 4px 16px;
+}
+
+.contact-form p {
+	margin: 0 0 12px;
+}
+
+.contact-form br {
+	display: none; /* nhãn và ô nhập đã xuống dòng nhờ display:block */
+}
+
+.contact-form label {
+	display: block;
+	margin-bottom: 6px;
+	font-weight: 600;
+	color: var(--ink);
+}
+
+.contact-form input,
+.contact-form textarea {
+	display: block;
+	width: 100%;
+	padding: 10px 12px;
+	font: inherit;
+	color: var(--text);
+	background: #fff;
+	border: 1px solid #d9bf94;
+	border-radius: 6px;
+	transition: border-color .2s, box-shadow .2s;
+}
+
+.contact-form textarea {
+	resize: vertical;
+	min-height: 120px;
+}
+
+.contact-form input:focus,
+.contact-form textarea:focus {
+	outline: none;
+	border-color: var(--gold);
+	box-shadow: 0 0 0 3px rgba(184, 121, 47, .25);
+}
+
+.contact-form button {
+	width: 100%;
+	padding: 12px 28px;
+	font: inherit;
+	font-weight: 700;
+	letter-spacing: .5px;
+	color: #fff;
+	background: var(--ink);
+	border: 0;
+	border-radius: 6px;
+	cursor: pointer;
+	transition: background .2s;
+}
+
+.contact-form button:hover {
+	background: var(--gold);
+}
+
+/* ---------- 8. Sidebar ---------- */
+.sidebar h2 {
+	font-size: 1.2rem;
+}
+
+.recent li {
+	border-bottom: 1px dashed #e0c79c;
+}
+
+.recent a {
+	display: block;
+	padding: 10px 0 10px 18px;
+	position: relative;
+	text-decoration: none;
+}
+
+.recent a::before {
+	content: "›";
+	position: absolute;
+	left: 2px;
+	color: var(--gold);
+	font-weight: 700;
+}
+
+.recent a:hover {
+	padding-left: 22px;
+}
+
+.sidebar > p {
+	margin: 16px 0 0;
+	font-size: .95rem;
+}
+
+/* ---------- 9. Footer ---------- */
+.site-footer {
+	margin-top: 40px;
+	padding: 40px 16px 20px;
+	background: var(--ink);
+	color: #e8cfa8;
+}
+
+.footer-cols {
+	max-width: 1100px;
+	margin: 0 auto;
+	display: grid;
+	gap: 28px;
+	text-align: center;
+}
+
+.footer-cols h3 {
+	color: var(--gold-light);
+	font-size: 1rem;
+	text-transform: uppercase;
+	letter-spacing: 1px;
+}
+
+/* icon tròn lấy từ ảnh sprite icons.png của template */
+.footer-cols h3::before {
+	content: "";
+	display: block;
+	width: 72px;
+	height: 74px;
+	margin: 0 auto 12px;
+	background: url("images/icons.png") no-repeat;
+}
+
+.footer-cols li:nth-child(1) h3::before { background-position: 0 -27px; }  /* ngôi nhà */
+.footer-cols li:nth-child(2) h3::before { background-position: 0 -112px; } /* chuông */
+.footer-cols li:nth-child(3) h3::before { background-position: 0 -196px; } /* địa cầu */
+.footer-cols li:nth-child(4) h3::before { background-position: 0 -280px; } /* bút */
+
+.footer-cols p {
+	margin: 0;
+	font-size: .95rem;
+	overflow-wrap: anywhere; /* email dài không tràn trên điện thoại */
+}
+
+.copyright {
+	max-width: 1100px;
+	margin: 32px auto 0;
+	padding-top: 16px;
+	border-top: 1px solid rgba(233, 181, 106, .3);
+	text-align: center;
+	color: #b89770;
+}
+
+/* =====================================================================
+   RESPONSIVE
+   ===================================================================== */
+
+/* ---------- Tablet: ≥ 600px ---------- */
+@media (min-width: 600px) {
+	h1 { font-size: 2.2rem; }
+
+	.site-name {
+		width: 240px;
+		height: 108px;
+	}
+
+	.main-nav ul {
+		display: flex;
+		justify-content: center;
+	}
+
+	.main-nav a {
+		padding: 14px 22px;
+	}
+
+	main > article,
+	main > section,
+	.sidebar {
+		padding: 32px;
+	}
+
+	#gioi-thieu h1 { font-size: 2.6rem; }
+
+	.value-list {
+		grid-template-columns: repeat(3, 1fr);
+	}
+
+	.team-list {
+		grid-template-columns: repeat(3, 1fr);
+	}
+
+	.member {                /* tablet trở lên: thẻ dọc, căn giữa */
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
+		padding: 20px 12px;
+	}
+
+	.member img {
+		width: 96px;
+		height: 96px;
+	}
+
+	.member h3,
+	.member p {
+		align-self: auto;  /* bỏ căn lề của bản mobile để chữ nằm giữa */
+	}
+
+	.member h3 {
+		margin-top: 12px;
+	}
+
+	.contact-form {
+		grid-template-columns: 1fr 1fr; /* Họ tên | Email trên cùng 1 hàng */
+	}
+
+	.contact-form p:nth-child(n + 3) {
+		grid-column: 1 / -1;           /* Nội dung + nút chiếm cả hàng */
+	}
+
+	.contact-form button {
+		width: auto;
+	}
+
+	.footer-cols {
+		grid-template-columns: repeat(2, 1fr);
+	}
+}
+
+/* ---------- Desktop: ≥ 960px ---------- */
+@media (min-width: 960px) {
+	.layout {
+		grid-template-columns: minmax(0, 1fr) 280px; /* nội dung | sidebar */
+		align-items: start;
+		gap: 32px;
+	}
+
+	.sidebar {
+		position: sticky;
+		top: 72px; /* nằm ngay dưới thanh menu khi cuộn */
+	}
+
+	.footer-cols {
+		grid-template-columns: repeat(4, 1fr);
+	}
+}
+
+/* Người dùng bật "giảm chuyển động" thì tắt hiệu ứng */
+@media (prefers-reduced-motion: reduce) {
+	html { scroll-behavior: auto; }
+	* { transition: none !important; }
+}

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Ví dụ CSS framework — Tailwind CSS</title>
+	<meta name="description" content="Tổng hợp 5 ví dụ cơ bản về Tailwind CSS: typography, spacing, màu sắc, nút bấm và responsive.">
+	<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-amber-50 text-stone-800 font-serif">
+
+	<header class="bg-stone-900 text-amber-100">
+		<div class="max-w-5xl mx-auto px-4 py-10">
+			<p class="text-amber-400 uppercase tracking-widest text-sm">Bài tập 4 · IT4409</p>
+			<h1 class="text-3xl md:text-4xl font-bold mt-2">Tổng hợp ví dụ về CSS framework</h1>
+			<p class="mt-3 max-w-2xl text-amber-100/80">
+				Tailwind CSS là framework kiểu <em>utility-first</em>: thay vì viết CSS riêng, ta ghép các class nhỏ
+				(mỗi class làm đúng một việc) ngay trong HTML. Trang này dùng chính Tailwind và gom 5 ví dụ cơ bản.
+			</p>
+			<a href="../trang-goc.html" class="inline-block mt-6 bg-amber-500 hover:bg-amber-400 text-stone-900 font-semibold py-2 px-5 rounded transition">
+				← Xem trang Blakletterpress (CSS tự viết)
+			</a>
+		</div>
+	</header>
+
+	<main class="max-w-5xl mx-auto px-4 py-10 space-y-8">
+
+		<section class="bg-white rounded-xl shadow p-6">
+			<h2 class="text-xl font-bold mb-3">Cách dùng Tailwind nhanh nhất</h2>
+			<p class="mb-3">Chỉ cần thêm một dòng vào <code class="bg-amber-100 px-1 rounded">&lt;head&gt;</code>, không cần cài đặt:</p>
+			<pre class="bg-stone-900 text-amber-100 text-sm rounded-lg p-4 overflow-x-auto"><code>&lt;script src="https://cdn.tailwindcss.com"&gt;&lt;/script&gt;</code></pre>
+		</section>
+
+		<!-- 1. Typography -->
+		<article class="bg-white rounded-xl shadow overflow-hidden md:grid md:grid-cols-2">
+			<div class="p-6">
+				<p class="text-amber-600 font-bold">01</p>
+				<h2 class="text-xl font-bold mb-2">Typography — định dạng chữ</h2>
+				<p class="mb-3">Điều chỉnh cỡ chữ, độ đậm, căn lề, in nghiêng, gạch chân.</p>
+				<ul class="text-sm space-y-1 mb-4">
+					<li><code class="bg-amber-100 px-1 rounded">text-lg</code>, <code class="bg-amber-100 px-1 rounded">text-2xl</code> — cỡ chữ</li>
+					<li><code class="bg-amber-100 px-1 rounded">font-bold</code> — chữ đậm</li>
+					<li><code class="bg-amber-100 px-1 rounded">text-center</code> — căn giữa</li>
+					<li><code class="bg-amber-100 px-1 rounded">italic</code>, <code class="bg-amber-100 px-1 rounded">underline</code></li>
+				</ul>
+				<a href="tailwind-topography.html" class="text-amber-700 underline">Mở ví dụ →</a>
+			</div>
+			<iframe src="tailwind-topography.html" title="Ví dụ typography" class="w-full h-64 md:h-full border-t md:border-t-0 md:border-l border-amber-100" loading="lazy"></iframe>
+		</article>
+
+		<!-- 2. Spacing -->
+		<article class="bg-white rounded-xl shadow overflow-hidden md:grid md:grid-cols-2">
+			<div class="p-6">
+				<p class="text-amber-600 font-bold">02</p>
+				<h2 class="text-xl font-bold mb-2">Spacing — margin &amp; padding</h2>
+				<p class="mb-3">Khoảng cách theo thang chia sẵn: 1 đơn vị = 0.25rem = 4px.</p>
+				<ul class="text-sm space-y-1 mb-4">
+					<li><code class="bg-amber-100 px-1 rounded">m-4</code> — margin 16px mọi phía</li>
+					<li><code class="bg-amber-100 px-1 rounded">p-6</code> — padding 24px</li>
+					<li><code class="bg-amber-100 px-1 rounded">mt-6</code> — chỉ margin phía trên</li>
+				</ul>
+				<a href="tailwind-spacing.html" class="text-amber-700 underline">Mở ví dụ →</a>
+			</div>
+			<iframe src="tailwind-spacing.html" title="Ví dụ spacing" class="w-full h-72 md:h-full border-t md:border-t-0 md:border-l border-amber-100" loading="lazy"></iframe>
+		</article>
+
+		<!-- 3. Color -->
+		<article class="bg-white rounded-xl shadow overflow-hidden md:grid md:grid-cols-2">
+			<div class="p-6">
+				<p class="text-amber-600 font-bold">03</p>
+				<h2 class="text-xl font-bold mb-2">Color — màu chữ, màu nền, gradient</h2>
+				<p class="mb-3">Bảng màu có sắc độ từ 50 (nhạt) đến 950 (đậm).</p>
+				<ul class="text-sm space-y-1 mb-4">
+					<li><code class="bg-amber-100 px-1 rounded">text-red-500</code> — màu chữ</li>
+					<li><code class="bg-amber-100 px-1 rounded">bg-blue-200</code> — màu nền</li>
+					<li><code class="bg-amber-100 px-1 rounded">bg-gradient-to-r from-green-400 to-blue-500</code> — chuyển màu</li>
+				</ul>
+				<a href="tailwind-color.html" class="text-amber-700 underline">Mở ví dụ →</a>
+			</div>
+			<iframe src="tailwind-color.html" title="Ví dụ màu sắc" class="w-full h-48 md:h-full border-t md:border-t-0 md:border-l border-amber-100" loading="lazy"></iframe>
+		</article>
+
+		<!-- 4. Button -->
+		<article class="bg-white rounded-xl shadow overflow-hidden md:grid md:grid-cols-2">
+			<div class="p-6">
+				<p class="text-amber-600 font-bold">04</p>
+				<h2 class="text-xl font-bold mb-2">Button — nút bấm &amp; căn giữa bằng flex</h2>
+				<p class="mb-3">Ghép màu, padding, bo góc thành một nút; dùng flex để đặt nút giữa màn hình.</p>
+				<ul class="text-sm space-y-1 mb-4">
+					<li><code class="bg-amber-100 px-1 rounded">bg-blue-500 text-white py-2 px-4 rounded</code></li>
+					<li><code class="bg-amber-100 px-1 rounded">flex items-center justify-center h-screen</code></li>
+				</ul>
+				<a href="tailwind-button.html" class="text-amber-700 underline">Mở ví dụ →</a>
+			</div>
+			<iframe src="tailwind-button.html" title="Ví dụ nút bấm" class="w-full h-48 md:h-full border-t md:border-t-0 md:border-l border-amber-100" loading="lazy"></iframe>
+		</article>
+
+		<!-- 5. Responsive -->
+		<article class="bg-white rounded-xl shadow overflow-hidden md:grid md:grid-cols-2">
+			<div class="p-6">
+				<p class="text-amber-600 font-bold">05</p>
+				<h2 class="text-xl font-bold mb-2">Responsive — đổi giao diện theo màn hình</h2>
+				<p class="mb-3">Thêm tiền tố breakpoint trước class. Tailwind là mobile-first: class không tiền tố áp dụng cho mọi màn hình.</p>
+				<ul class="text-sm space-y-1 mb-4">
+					<li><code class="bg-amber-100 px-1 rounded">bg-purple-400</code> — mặc định (điện thoại)</li>
+					<li><code class="bg-amber-100 px-1 rounded">sm:bg-green-400</code> — từ 640px</li>
+					<li><code class="bg-amber-100 px-1 rounded">lg:bg-blue-400</code> — từ 1024px</li>
+				</ul>
+				<p class="text-sm text-stone-500 mb-4">Thu nhỏ / phóng to cửa sổ trình duyệt để thấy ô vuông đổi màu.</p>
+				<a href="tailwind-responsive.html" class="text-amber-700 underline">Mở ví dụ →</a>
+			</div>
+			<iframe src="tailwind-responsive.html" title="Ví dụ responsive" class="w-full h-48 md:h-full border-t md:border-t-0 md:border-l border-amber-100" loading="lazy"></iframe>
+		</article>
+
+		<!-- So sánh -->
+		<section class="bg-white rounded-xl shadow p-6">
+			<h2 class="text-xl font-bold mb-4">So sánh: CSS tự viết và Tailwind</h2>
+			<div class="overflow-x-auto">
+				<table class="w-full text-sm text-left">
+					<thead class="bg-amber-100">
+						<tr><th class="p-3">Tiêu chí</th><th class="p-3">CSS tự viết (trang Blakletterpress)</th><th class="p-3">Tailwind CSS</th></tr>
+					</thead>
+					<tbody class="divide-y divide-amber-100">
+						<tr><td class="p-3 font-semibold">Viết ở đâu</td><td class="p-3">File style.css riêng</td><td class="p-3">Class ngay trong HTML</td></tr>
+						<tr><td class="p-3 font-semibold">Responsive</td><td class="p-3"><code>@media (min-width: 600px) {…}</code></td><td class="p-3">Tiền tố <code>sm:</code>, <code>md:</code>, <code>lg:</code></td></tr>
+						<tr><td class="p-3 font-semibold">Có cần sửa HTML</td><td class="p-3">Không</td><td class="p-3">Có (thêm class)</td></tr>
+						<tr><td class="p-3 font-semibold">Phù hợp khi</td><td class="p-3">HTML đã cố định, không được sửa</td><td class="p-3">Dựng giao diện mới nhanh</td></tr>
+					</tbody>
+				</table>
+			</div>
+		</section>
+
+	</main>
+
+	<footer class="bg-stone-900 text-amber-100/70 text-center text-sm py-6">
+		Bài tập 4 — IT4409 · Ví dụ dùng Tailwind CSS qua CDN
+	</footer>
+
+</body>
+</html>
