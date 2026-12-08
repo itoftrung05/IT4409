@@ -82,27 +82,28 @@ function Login({ onLogin, notice }) {
   }
   return /* @__PURE__ */ React.createElement("main", { className: "login-shell" }, /* @__PURE__ */ React.createElement("section", { className: "login-form" }, /* @__PURE__ */ React.createElement("h1", null, "Qu\u1EA3n l\xFD ng\u01B0\u1EDDi d\xF9ng v\xE0 ph\xE2n quy\u1EC1n"), /* @__PURE__ */ React.createElement("h2", null, "\u0110\u0103ng nh\u1EADp"), /* @__PURE__ */ React.createElement("form", { onSubmit: submit }, /* @__PURE__ */ React.createElement(Field, { label: "Email" }, /* @__PURE__ */ React.createElement("input", { name: "email", type: "email", autoComplete: "username", placeholder: "ten@example.com", required: true })), /* @__PURE__ */ React.createElement(Field, { label: "M\u1EADt kh\u1EA9u" }, /* @__PURE__ */ React.createElement("input", { name: "password", type: "password", autoComplete: "current-password", placeholder: "Nh\u1EADp m\u1EADt kh\u1EA9u", required: true })), (error || notice) && /* @__PURE__ */ React.createElement("p", { role: "alert", className: "banner error" }, error || notice), /* @__PURE__ */ React.createElement("button", { className: "primary", disabled: busy }, busy ? "\u0110ang \u0111\u0103ng nh\u1EADp\u2026" : "\u0110\u0103ng nh\u1EADp"))));
 }
+const loadingList = { value: null, loading: true, error: "" };
 function useListing(path, params, revision, notify) {
   const key = JSON.stringify(params);
-  const [state, setState] = useState({ value: null, loading: true, error: "" });
+  const requestKey = JSON.stringify([path, key, revision]);
+  const [state, setState] = useState(null);
   useEffect(() => {
     const controller = new AbortController();
     async function load() {
-      setState((old) => ({ ...old, loading: true, error: "" }));
       try {
         const { data } = await api.get(path, { params: JSON.parse(key), signal: controller.signal });
-        if (!controller.signal.aborted) setState({ value: data, loading: false, error: "" });
+        if (!controller.signal.aborted) setState({ requestKey, value: data, loading: false, error: "" });
       } catch (err) {
         if (!controller.signal.aborted) {
-          setState({ value: null, loading: false, error: errorText(err) });
+          setState({ requestKey, value: null, loading: false, error: errorText(err) });
           if (err.response?.status === 403) notify(errorText(err), true);
         }
       }
     }
     void load();
     return () => controller.abort();
-  }, [path, key, revision]);
-  return state;
+  }, [path, key, requestKey]);
+  return state?.requestKey === requestKey ? state : loadingList;
 }
 function useDebouncedSearch() {
   const [draft, setDraft] = useState("");
@@ -121,7 +122,7 @@ function Pagination({ meta, page, setPage, limit, changeLimit }) {
   useEffect(() => {
     if (meta && page > max) setPage(max);
   }, [meta, max, page]);
-  return /* @__PURE__ */ React.createElement("footer", { className: "pagination" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", null, "D\xF2ng m\u1ED7i trang ", /* @__PURE__ */ React.createElement("select", { "aria-label": "D\xF2ng m\u1ED7i trang", value: limit, onChange: (event) => changeLimit(Number(event.target.value)) }, [5, 10, 20].map((size) => /* @__PURE__ */ React.createElement("option", { key: size }, size)))), /* @__PURE__ */ React.createElement("span", { className: "muted" }, "T\u1ED5ng ", meta?.totalItems ?? 0)), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("button", { disabled: page <= 1, "aria-label": "Trang tr\u01B0\u1EDBc", onClick: () => setPage(page - 1) }, "\u2039"), /* @__PURE__ */ React.createElement("span", null, "Trang ", Math.min(page, max), "/", max), /* @__PURE__ */ React.createElement("button", { disabled: page >= max, "aria-label": "Trang sau", onClick: () => setPage(page + 1) }, "\u203A")));
+  return /* @__PURE__ */ React.createElement("footer", { className: "pagination" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", null, "D\xF2ng m\u1ED7i trang ", /* @__PURE__ */ React.createElement("select", { "aria-label": "D\xF2ng m\u1ED7i trang", value: limit, onChange: (event) => changeLimit(Number(event.target.value)) }, [5, 10, 20].map((size) => /* @__PURE__ */ React.createElement("option", { key: size }, size)))), /* @__PURE__ */ React.createElement("span", { className: "muted" }, "T\u1ED5ng ", meta?.totalItems ?? 0)), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("button", { disabled: page <= 1, "aria-label": "Trang tr\u01B0\u1EDBc", onClick: () => setPage(page - 1) }, "\u2039"), /* @__PURE__ */ React.createElement("span", null, "Trang ", meta ? Math.min(page, max) + "/" + max : page), /* @__PURE__ */ React.createElement("button", { disabled: page >= max, "aria-label": "Trang sau", onClick: () => setPage(page + 1) }, "\u203A")));
 }
 async function allRoles() {
   const { data: first } = await api.get("/roles", { params: { limit: 100 } });

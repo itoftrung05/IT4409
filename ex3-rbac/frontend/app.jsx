@@ -116,27 +116,29 @@ function Login({ onLogin, notice }) {
   </main>;
 }
 
+const loadingList = { value: null, loading: true, error: '' };
+
 function useListing(path, params, revision, notify) {
   const key = JSON.stringify(params);
-  const [state, setState] = useState({ value: null, loading: true, error: '' });
+  const requestKey = JSON.stringify([path, key, revision]);
+  const [state, setState] = useState(null);
   useEffect(() => {
     const controller = new AbortController();
     async function load() {
-      setState(old => ({ ...old, loading: true, error: '' }));
       try {
         const { data } = await api.get(path, { params: JSON.parse(key), signal: controller.signal });
-        if (!controller.signal.aborted) setState({ value: data, loading: false, error: '' });
+        if (!controller.signal.aborted) setState({ requestKey, value: data, loading: false, error: '' });
       } catch (err) {
         if (!controller.signal.aborted) {
-          setState({ value: null, loading: false, error: errorText(err) });
+          setState({ requestKey, value: null, loading: false, error: errorText(err) });
           if (err.response?.status === 403) notify(errorText(err), true);
         }
       }
     }
     void load();
     return () => controller.abort();
-  }, [path, key, revision]);
-  return state;
+  }, [path, key, requestKey]);
+  return state?.requestKey === requestKey ? state : loadingList;
 }
 
 function useDebouncedSearch() {
@@ -166,7 +168,7 @@ function Pagination({ meta, page, setPage, limit, changeLimit }) {
     </div>
     <div>
       <button disabled={page <= 1} aria-label="Trang trước" onClick={() => setPage(page - 1)}>‹</button>
-      <span>Trang {Math.min(page, max)}/{max}</span>
+      <span>Trang {meta ? Math.min(page, max) + '/' + max : page}</span>
       <button disabled={page >= max} aria-label="Trang sau" onClick={() => setPage(page + 1)}>›</button>
     </div>
   </footer>;
