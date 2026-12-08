@@ -1,0 +1,1219 @@
+{
+  "info": {
+    "name": "Ex3 Fullstack RBAC · T01–T24",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Chạy theo thứ tự trên CSDL đã seed SEED_DEMO=true. Đặt base_url, admin_email, admin_password và demo_password trong Environment."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3001/api/v1"
+    },
+    {
+      "key": "admin_email",
+      "value": "admin@example.test"
+    },
+    {
+      "key": "admin_password",
+      "value": ""
+    },
+    {
+      "key": "demo_password",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Đăng nhập admin",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/auth/tokens",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"grantType\": \"password\",\n  \"email\": \"{{admin_email}}\",\n  \"password\": \"{{admin_password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('run', Date.now().toString(36) + Math.random().toString(36).slice(2, 7));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('admin', pm.response.json().accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Đăng nhập manager",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/auth/tokens",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"grantType\": \"password\",\n  \"email\": \"manager@example.test\",\n  \"password\": \"{{demo_password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('manager', pm.response.json().accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Đăng nhập auditor",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/auth/tokens",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"grantType\": \"password\",\n  \"email\": \"auditor@example.test\",\n  \"password\": \"{{demo_password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('auditor', pm.response.json().accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Đăng nhập member",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/auth/tokens",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"grantType\": \"password\",\n  \"email\": \"member@example.test\",\n  \"password\": \"{{demo_password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('member', pm.response.json().accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lấy mã vai trò",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin}}"
+          }
+        ],
+        "url": "{{base_url}}/roles?limit=100"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "for (const role of pm.response.json().data) pm.collectionVariables.set('role_' + role.code, role.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lấy mã người quản lý",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{manager}}"
+          }
+        ],
+        "url": "{{base_url}}/me"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('manager_id', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T01 Thiếu token",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/users"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "pm.test('UNAUTHENTICATED', () => pm.expect(pm.response.json().error.code).to.eql('UNAUTHENTICATED'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T02 Thành viên thiếu quyền",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{member}}"
+          }
+        ],
+        "url": "{{base_url}}/users"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+              "pm.test('FORBIDDEN', () => pm.expect(pm.response.json().error.code).to.eql('FORBIDDEN'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T03 Sắp xếp và phân trang",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{auditor}}"
+          }
+        ],
+        "url": "{{base_url}}/users?page=2&limit=3&sort=fullName"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+            "const { data: rows, meta } = pm.response.json();",
+            "pm.test('Meta đúng', () => { pm.expect(meta.page).to.eql(2); pm.expect(meta.limit).to.eql(3); pm.expect(meta.totalPages).to.eql(Math.ceil(meta.totalItems / 3)); pm.expect(rows.length).to.eql(Math.min(3, Math.max(0, meta.totalItems - 3))); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T04 Tìm kiếm và lọc",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{auditor}}"
+          }
+        ],
+        "url": "{{base_url}}/users?q=nguyen&status=active"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Khớp từ khóa và trạng thái', () => { const rows = pm.response.json().data; pm.expect(rows.length).to.be.above(0); pm.expect(rows.every(u => u.status === 'active' && /nguyen/i.test(u.fullName + ' ' + u.email))).to.eql(true); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T05 Limit ngoài giới hạn",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{auditor}}"
+          }
+        ],
+        "url": "{{base_url}}/users?limit=500"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('INVALID_QUERY_PARAMETER', () => pm.expect(pm.response.json().error.code).to.eql('INVALID_QUERY_PARAMETER'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T06 Tạo người dùng",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{manager}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/users",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"target.{{run}}@example.test\",\n  \"fullName\": \"Người dùng kiểm thử\",\n  \"password\": \"{{demo_password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "const user = pm.response.json();",
+              "pm.collectionVariables.set('target_id', user.id);",
+              "pm.test('Location, ẩn hash và member mặc định', () => { pm.expect(pm.response.headers.get('Location')).to.eql('/api/v1/users/' + user.id); pm.expect(user).not.to.have.property('passwordHash'); pm.expect(user.roles.map(r => r.code)).to.eql(['member']); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T07 Email trùng",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{manager}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/users",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"target.{{run}}@example.test\",\n  \"fullName\": \"Người dùng kiểm thử\",\n  \"password\": \"{{demo_password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+              "pm.test('EMAIL_ALREADY_EXISTS', () => pm.expect(pm.response.json().error.code).to.eql('EMAIL_ALREADY_EXISTS'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T08 Mật khẩu yếu",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{manager}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/users",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"weak.{{run}}@example.test\",\n  \"fullName\": \"Người dùng kiểm thử\",\n  \"password\": \"123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('VALIDATION_ERROR', () => pm.expect(pm.response.json().error.code).to.eql('VALIDATION_ERROR'));",
+              "pm.test('WEAK_PASSWORD', () => pm.expect(pm.response.json().error.details.some(detail => detail.issue === 'WEAK_PASSWORD' && detail.field === 'password')).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T09 Tạo tài khoản vượt quyền",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{manager}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/users",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"over.{{run}}@example.test\",\n  \"fullName\": \"Người dùng kiểm thử\",\n  \"password\": \"{{demo_password}}\",\n  \"roleIds\": [\n    \"{{role_super-admin}}\"\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+              "pm.test('PRIVILEGE_ESCALATION', () => pm.expect(pm.response.json().error.code).to.eql('PRIVILEGE_ESCALATION'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T10 Cập nhật một phần",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{manager}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/users/{{target_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"phone\": \"+84911222333\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Giữ các trường còn lại', () => { const u = pm.response.json(); pm.expect(u.phone).to.eql('+84911222333'); pm.expect(u.fullName).to.eql('Người dùng kiểm thử'); pm.expect(u.email).to.eql('target.' + pm.collectionVariables.get('run') + '@example.test'); pm.expect(u.roles[0].code).to.eql('member'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T11 Từ chối sửa trường roles",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{manager}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/users/{{target_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"roles\": [\n    \"{{role_member}}\"\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('VALIDATION_ERROR', () => pm.expect(pm.response.json().error.code).to.eql('VALIDATION_ERROR'));",
+              "pm.test('FIELD_NOT_ALLOWED', () => pm.expect(pm.response.json().error.details.some(detail => detail.issue === 'FIELD_NOT_ALLOWED' && detail.field === 'roles')).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T12 Không tự khóa",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{manager}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/users/{{manager_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"locked\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+              "pm.test('SELF_ACTION_FORBIDDEN', () => pm.expect(pm.response.json().error.code).to.eql('SELF_ACTION_FORBIDDEN'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T13a Gán auditor",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{manager}}"
+          }
+        ],
+        "url": "{{base_url}}/users/{{target_id}}/roles/{{role_auditor}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T13b Gán auditor",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{manager}}"
+          }
+        ],
+        "url": "{{base_url}}/users/{{target_id}}/roles/{{role_auditor}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T13c Vai trò không trùng",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{manager}}"
+          }
+        ],
+        "url": "{{base_url}}/users/{{target_id}}/roles"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Auditor xuất hiện một lần', () => pm.expect(pm.response.json().data.filter(r => r.code === 'auditor').length).to.eql(1));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T14 Vai trò vượt quyền",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{manager}}"
+          }
+        ],
+        "url": "{{base_url}}/users/{{target_id}}/roles/{{role_super-admin}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+              "pm.test('PRIVILEGE_ESCALATION', () => pm.expect(pm.response.json().error.code).to.eql('PRIVILEGE_ESCALATION'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T15a Tạo quản lý kiểm thử",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/users",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"revocation.{{run}}@example.test\",\n  \"fullName\": \"Quản lý kiểm thử\",\n  \"password\": \"{{demo_password}}\",\n  \"roleIds\": [\n    \"{{role_user-manager}}\"\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('revocation_id', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Đăng nhập revocation",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/auth/tokens",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"grantType\": \"password\",\n  \"email\": \"revocation.{{run}}@example.test\",\n  \"password\": \"{{demo_password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('revocation', pm.response.json().accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T15b Token có quyền trước thu hồi",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{revocation}}"
+          }
+        ],
+        "url": "{{base_url}}/users"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T15c Thu hồi vai trò",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin}}"
+          }
+        ],
+        "url": "{{base_url}}/users/{{revocation_id}}/roles/{{role_user-manager}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T15d Token cũ mất quyền ngay",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{revocation}}"
+          }
+        ],
+        "url": "{{base_url}}/users"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+              "pm.test('FORBIDDEN', () => pm.expect(pm.response.json().error.code).to.eql('FORBIDDEN'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T16 Quản lý thiếu quyền xóa",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{manager}}"
+          }
+        ],
+        "url": "{{base_url}}/users/{{target_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+              "pm.test('FORBIDDEN', () => pm.expect(pm.response.json().error.code).to.eql('FORBIDDEN'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T17a Xóa mềm",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin}}"
+          }
+        ],
+        "url": "{{base_url}}/users/{{target_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T17b Bản ghi đã xóa",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin}}"
+          }
+        ],
+        "url": "{{base_url}}/users/{{target_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+              "pm.test('USER_NOT_FOUND', () => pm.expect(pm.response.json().error.code).to.eql('USER_NOT_FOUND'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T17c Từ chối đăng nhập sau xóa",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/auth/tokens",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"grantType\": \"password\",\n  \"email\": \"target.{{run}}@example.test\",\n  \"password\": \"{{demo_password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "pm.test('INVALID_CREDENTIALS', () => pm.expect(pm.response.json().error.code).to.eql('INVALID_CREDENTIALS'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T18 ID sai định dạng",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin}}"
+          }
+        ],
+        "url": "{{base_url}}/users/abc"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+              "pm.test('USER_NOT_FOUND', () => pm.expect(pm.response.json().error.code).to.eql('USER_NOT_FOUND'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T19 Mã vai trò trùng",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/roles",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"auditor\",\n  \"name\": \"Trùng mã\",\n  \"permissions\": []\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+              "pm.test('ROLE_CODE_EXISTS', () => pm.expect(pm.response.json().error.code).to.eql('ROLE_CODE_EXISTS'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T20 Bảo vệ vai trò hệ thống",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/roles/{{role_member}}/permissions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"permissions\": [\n    \"users:read\"\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+              "pm.test('SYSTEM_ROLE_PROTECTED', () => pm.expect(pm.response.json().error.code).to.eql('SYSTEM_ROLE_PROTECTED'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T21 Vai trò đang sử dụng",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin}}"
+          }
+        ],
+        "url": "{{base_url}}/roles/{{role_tro-giang}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+              "pm.test('ROLE_IN_USE', () => pm.expect(pm.response.json().error.code).to.eql('ROLE_IN_USE'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T22 Quyền không tồn tại",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/roles/{{role_tro-giang}}/permissions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"permissions\": [\n    \"users:fly\"\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('PERMISSION_NOT_FOUND', () => pm.expect(pm.response.json().error.code).to.eql('PERMISSION_NOT_FOUND'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T23 Quyền không đổi khi thêm header",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-User-Role",
+            "value": "admin"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{member}}"
+          }
+        ],
+        "url": "{{base_url}}/users"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+              "pm.test('FORBIDDEN', () => pm.expect(pm.response.json().error.code).to.eql('FORBIDDEN'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T24 JSON lỗi",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{manager}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/users",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"fullName\":",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('MALFORMED_JSON', () => pm.expect(pm.response.json().error.code).to.eql('MALFORMED_JSON'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dọn dữ liệu kiểm thử",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin}}"
+          }
+        ],
+        "url": "{{base_url}}/users/{{revocation_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
