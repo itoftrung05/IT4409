@@ -22,12 +22,14 @@ T01–T24 kiểm tra mã HTTP, cấu trúc kết quả và các quy tắc RBAC. 
 
 ## Triển khai
 
+Giao diện nằm tại `/ex3-rbac/frontend/` trên GitHub Pages của repo IT4409. Giữ cấu hình tên miền hiện có. Sau khi dịch vụ API hoạt động, đặt URL HTTPS kèm `/api/v1` vào thẻ `pages-api-base` của `frontend/index.html`. Chạy `npm run build` và commit cả `frontend/app.js` cùng `frontend/vendor/` để Pages có đủ tệp tĩnh.
+
 Có thể chạy ứng dụng dưới dạng Web Service của Render với **Root Directory** là `ex3-rbac` khi mã nằm trong repo IT4409.
 
 - Build Command: `npm ci --include=dev && npm run build`
 - Start Command: `npm start`
 - Health Check Path: `/health`
-- Đặt `MONGODB_URI` và `JWT_SECRET` trong cấu hình dịch vụ. Chỉ thêm origin đã được cấp phép vào `CORS_ORIGINS` nếu frontend được phục vụ từ một host khác.
+- Đặt `MONGODB_URI` và `JWT_SECRET` trong cấu hình dịch vụ. Với giao diện trên Pages, đặt `CORS_ORIGINS=https://trung-it4409.id.vn`.
 - Dùng `npm run seed` với cấu hình MongoDB của môi trường đích để tạo quản trị viên. Giữ `SEED_DEMO=false` trên môi trường chứa dữ liệu thật. Môi trường review với tài khoản thử phải có dữ liệu riêng.
 - Giữ dịch vụ một instance. Hàng đợi ghi hiện tại bảo vệ các bất biến RBAC trong cùng tiến trình Express.
 

@@ -1,7 +1,10 @@
 const { useEffect, useRef, useState } = React;
 const TOKEN = 'rbac.accessToken';
+const apiBase = location.hostname === 'trung-it4409.id.vn'
+  ? document.querySelector('meta[name="pages-api-base"]').content
+  : document.querySelector('meta[name="api-base"]').content;
 const api = axios.create({
-  baseURL: document.querySelector('meta[name="api-base"]').content,
+  baseURL: apiBase,
   timeout: 10000,
 });
 
@@ -82,6 +85,10 @@ function Login({ onLogin, notice }) {
   const [busy, setBusy] = useState(false);
   async function submit(event) {
     event.preventDefault();
+    if (!apiBase) {
+      setError('API chưa được cấu hình cho bản GitHub Pages.');
+      return;
+    }
     const data = new FormData(event.currentTarget);
     setBusy(true);
     setError('');
@@ -95,17 +102,9 @@ function Login({ onLogin, notice }) {
   }
 
   return <main className="login-shell">
-    <section className="login-cover" aria-label="Quản lý truy cập">
-      <div className="brand"><span className="brand-mark" aria-hidden="true">▦</span> Quản trị truy cập</div>
-      <div>
-        <h1>Quản lý người dùng<br/>và phân quyền</h1>
-        <p>Quản lý tài khoản và quyền truy cập theo vai trò.</p>
-      </div>
-      <span className="course">IT4409 <span aria-hidden="true">/</span> Fullstack RBAC</span>
-    </section>
     <section className="login-form">
+      <h1>Quản lý người dùng và phân quyền</h1>
       <h2>Đăng nhập</h2>
-      <p className="muted">Sử dụng tài khoản được cấp để vào hệ thống.</p>
       <form onSubmit={submit}>
         <Field label="Email"><input name="email" type="email" autoComplete="username" placeholder="ten@example.com" required /></Field>
         <Field label="Mật khẩu"><input name="password" type="password" autoComplete="current-password" placeholder="Nhập mật khẩu" required /></Field>
@@ -241,7 +240,7 @@ function UsersPage({ me, notify, refreshProfile }) {
 
   return <>
     <div className="page-heading">
-      <div><h1>Người dùng</h1><p className="muted">Tìm, cập nhật và gán vai trò cho tài khoản.</p></div>
+      <h1>Người dùng</h1>
       {can(me, 'users:create') && <button className="primary" onClick={() => setModal({ kind: 'form' })}>+ Thêm người dùng</button>}
     </div>
     <section className="panel">
@@ -477,7 +476,7 @@ function RolesPage({ me, notify, refreshProfile }) {
 
   return <>
     <div className="page-heading">
-      <div><h1>Vai trò</h1><p className="muted">Xem quyền và số người dùng của từng vai trò.</p></div>
+      <h1>Vai trò</h1>
       {can(me, 'roles:create') && <button className="primary" onClick={() => setModal({ kind: 'form' })}>+ Thêm vai trò</button>}
     </div>
     <section className="panel">
@@ -610,7 +609,7 @@ function RoleForm({ me, role, close, saved, missing, reload, notify }) {
 function Profile({ me }) {
   return <>
     <div className="page-heading">
-      <div><h1>Hồ sơ của tôi</h1><p className="muted">Thông tin tài khoản và quyền đang có hiệu lực.</p></div>
+      <h1>Hồ sơ của tôi</h1>
     </div>
     <section className="panel profile">
       <div className="profile-name"><span className="avatar">{initials(me.fullName)}</span><h2>{me.fullName}</h2></div>
@@ -709,7 +708,7 @@ function App() {
   return <>
     <header className="main-header">
       <div className="header-inner">
-        <div className="brand"><span className="brand-mark" aria-hidden="true">▦</span> Quản trị truy cập</div>
+        <div className="brand">Quản lý người dùng và phân quyền</div>
         <div className="identity">
           <span className="avatar" aria-hidden="true">{initials(me.fullName)}</span>
           <div><strong>{me.fullName}</strong><small>{me.email}</small><small>{me.roles.map(role => role.name).join(', ') || 'Chưa có vai trò'}</small></div>
