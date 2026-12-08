@@ -2,8 +2,8 @@ import express from 'express';
 import bcrypt from 'bcryptjs';
 import { Role, User, emailPattern, passwordPattern, phonePattern } from './models.js';
 import { activeRecords, fail, input, isId, issue, listing, pageMeta, roleSummary, textMatches, userView, validate } from './http.js';
-import { authenticate, checkPermission, requirePermission } from './auth.js';
-import { findRole, findUser, forbidSelf, preserveSuperAdmin, requireSubset, serializeWrite } from './rbac.js';
+import { authenticate, authorizedWrite, checkPermission, requirePermission } from './auth.js';
+import { findRole, findUser, forbidSelf, preserveSuperAdmin, requireSubset } from './rbac.js';
 
 export const users = express.Router();
 users.use(authenticate);
@@ -21,16 +21,6 @@ function normalize(fields) {
   if (typeof fields.email === 'string') fields.email = fields.email.toLowerCase();
   if (fields.phone === '') fields.phone = null;
   return fields;
-}
-
-function write(permission, action) {
-  return async (req, res) => {
-    await serializeWrite(async () => {
-      const actor = await req.verifyActor();
-      checkPermission(actor, permission);
-      await action(req, res, actor);
-    });
-  };
 }
 
 users.get('/', requirePermission('users:read'), async (req, res) => {
@@ -58,7 +48,7 @@ users.post('/', requirePermission('users:create'), async (req, res, next) => {
   validate(errors);
   req.validatedUser = { fields, roleIds, passwordHash: await bcrypt.hash(password, 10) };
   next();
-}, write('users:create', async (req, res, actor) => {
+}, authorizedWrite('users:create', async (req, res, actor) => {
   const { fields, roleIds, passwordHash } = req.validatedUser;
   let roles;
   if (roleIds !== undefined) checkPermission(actor, 'roles:assign');
@@ -81,7 +71,7 @@ users.get('/:userId', requirePermission('users:read'), async (req, res) => {
   res.json(userView(await findUser(req.params.userId)));
 });
 
-users.patch('/:userId', requirePermission('users:update'), write('users:update', async (req, res, actor) => {
+users.patch('/:userId', requirePermission('users:update'), authorizedWrite('users:update', async (req, res, actor) => {
   const user = await findUser(req.params.userId);
   const fields = normalize(input(req.body, ['fullName', 'phone', 'email', 'status']));
   validate(validateFields(fields));
@@ -94,7 +84,7 @@ users.patch('/:userId', requirePermission('users:update'), write('users:update',
   res.json(userView(user));
 }));
 
-users.delete('/:userId', requirePermission('users:delete'), write('users:delete', async (req, res, actor) => {
+users.delete('/:userId', requirePermission('users:delete'), authorizedWrite('users:delete', async (req, res, actor) => {
   const user = await findUser(req.params.userId);
   forbidSelf(actor, user);
   await preserveSuperAdmin(user);
@@ -108,7 +98,7 @@ users.get('/:userId/roles', requirePermission('users:read'), async (req, res) =>
   res.json({ data: roles.map(roleSummary), meta: { totalItems: roles.length } });
 });
 
-users.put('/:userId/roles/:roleId', requirePermission('roles:assign'), write('roles:assign', async (req, res, actor) => {
+users.put('/:userId/roles/:roleId', requirePermission('roles:assign'), authorizedWrite('roles:assign', async (req, res, actor) => {
   const user = await findUser(req.params.userId);
   const role = await findRole(req.params.roleId);
   requireSubset(actor, role.permissions);
@@ -116,7 +106,7 @@ users.put('/:userId/roles/:roleId', requirePermission('roles:assign'), write('ro
   res.sendStatus(204);
 }));
 
-users.delete('/:userId/roles/:roleId', requirePermission('roles:assign'), write('roles:assign', async (req, res, actor) => {
+users.delete('/:userId/roles/:roleId', requirePermission('roles:assign'), authorizedWrite('roles:assign', async (req, res, actor) => {
   const user = await findUser(req.params.userId);
   const role = await findRole(req.params.roleId);
   forbidSelf(actor, user);

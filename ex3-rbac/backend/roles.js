@@ -1,8 +1,8 @@
 import express from 'express';
 import { Permission, Role, User, roleCodePattern } from './models.js';
 import { activeRecords, fail, input, issue, listing, pageMeta, roleView, textMatches, validate } from './http.js';
-import { authenticate, checkPermission, requirePermission } from './auth.js';
-import { findRole, requireSubset, serializeWrite } from './rbac.js';
+import { authenticate, authorizedWrite, requirePermission } from './auth.js';
+import { findRole, requireSubset } from './rbac.js';
 
 export const roles = express.Router();
 export const permissions = express.Router();
@@ -35,16 +35,6 @@ function protectSystem(role) {
   if (role.isSystem) fail(409, 'SYSTEM_ROLE_PROTECTED', 'Vai trò hệ thống được bảo vệ.');
 }
 
-function write(permission, action) {
-  return async (req, res) => {
-    await serializeWrite(async () => {
-      const actor = await req.verifyActor();
-      checkPermission(actor, permission);
-      await action(req, res, actor);
-    });
-  };
-}
-
 roles.get('/', requirePermission('roles:read'), async (req, res) => {
   const { page, limit, skip, sort, search } = listing(req.query, ['name', 'code', 'createdAt'], 'name');
   const filter = search ? { $or: [{ name: search }, { code: search }] } : {};
@@ -63,7 +53,7 @@ roles.get('/', requirePermission('roles:read'), async (req, res) => {
   res.json({ data: data.map(role => roleView(role, byRole.get(role.id) ?? 0)), meta: pageMeta(page, limit, total) });
 });
 
-roles.post('/', requirePermission('roles:create'), write('roles:create', async (req, res, actor) => {
+roles.post('/', requirePermission('roles:create'), authorizedWrite('roles:create', async (req, res, actor) => {
   const { permissions: requested = [], ...fields } = input(req.body, ['code', 'name', 'description', 'permissions']);
   validateFields({ code: fields.code, name: fields.name, ...fields });
   const codes = await validatePermissions(requested);
@@ -77,7 +67,7 @@ roles.get('/:roleId', requirePermission('roles:read'), async (req, res) => {
   res.json(roleView(role, await usage(role)));
 });
 
-roles.patch('/:roleId', requirePermission('roles:update'), write('roles:update', async (req, res) => {
+roles.patch('/:roleId', requirePermission('roles:update'), authorizedWrite('roles:update', async (req, res) => {
   const role = await findRole(req.params.roleId);
   const fields = input(req.body, ['name', 'description']);
   validateFields(fields);
@@ -86,7 +76,7 @@ roles.patch('/:roleId', requirePermission('roles:update'), write('roles:update',
   res.json(roleView(role, await usage(role)));
 }));
 
-roles.delete('/:roleId', requirePermission('roles:delete'), write('roles:delete', async (req, res) => {
+roles.delete('/:roleId', requirePermission('roles:delete'), authorizedWrite('roles:delete', async (req, res) => {
   const role = await findRole(req.params.roleId);
   protectSystem(role);
   if (await usage(role)) fail(409, 'ROLE_IN_USE', 'Vai trò đang được gán cho người dùng.');
@@ -104,7 +94,7 @@ roles.get('/:roleId/permissions', requirePermission('roles:read'), async (req, r
   await permissionList({ code: { $in: role.permissions } }, res);
 });
 
-roles.put('/:roleId/permissions', requirePermission('roles:update'), write('roles:update', async (req, res, actor) => {
+roles.put('/:roleId/permissions', requirePermission('roles:update'), authorizedWrite('roles:update', async (req, res, actor) => {
   const role = await findRole(req.params.roleId);
   protectSystem(role);
   const { permissions: requested } = input(req.body, ['permissions']);

@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { User } from './models.js';
 import { fail, input, isId, issue, userView, validate } from './http.js';
+import { serializeWrite } from './rbac.js';
 
 export const auth = express.Router();
 export const permissionsFor = user => new Set(user.roles.flatMap(role => role.permissions));
@@ -71,6 +72,16 @@ export function requirePermission(permission) {
   return (req, res, next) => {
     checkPermission(req.actor, permission);
     next();
+  };
+}
+
+export function authorizedWrite(permission, action) {
+  return async (req, res) => {
+    await serializeWrite(async () => {
+      const actor = await req.verifyActor();
+      checkPermission(actor, permission);
+      await action(req, res, actor);
+    });
   };
 }
 
