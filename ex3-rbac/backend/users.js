@@ -102,7 +102,10 @@ users.put('/:userId/roles/:roleId', requirePermission('roles:assign'), authorize
   const user = await findUser(req.params.userId);
   const role = await findRole(req.params.roleId);
   requireSubset(actor, role.permissions);
-  await User.updateOne({ _id: user._id }, { $addToSet: { roles: role._id } });
+  await User.updateOne(
+    { _id: user._id, roles: { $ne: role._id } },
+    { $addToSet: { roles: role._id } },
+  );
   res.sendStatus(204);
 }));
 
@@ -112,6 +115,9 @@ users.delete('/:userId/roles/:roleId', requirePermission('roles:assign'), author
   forbidSelf(actor, user);
   requireSubset(actor, role.permissions);
   await preserveSuperAdmin(user, role);
-  await User.updateOne({ _id: user._id }, { $pull: { roles: role._id } });
+  await User.updateOne(
+    { _id: user._id, roles: role._id },
+    { $pull: { roles: role._id } },
+  );
   res.sendStatus(204);
 }));
