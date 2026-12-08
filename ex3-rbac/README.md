@@ -33,6 +33,9 @@ T01–T24 kiểm tra mã HTTP, cấu trúc kết quả và các quy tắc RBAC. 
 
 ## Triển khai
 
+- [Giao diện GitHub Pages](https://trung-it4409.id.vn/ex3-rbac/frontend/)
+- [API Render](https://it4409-ex3-rbac-tra0.onrender.com/api/v1) và [kiểm tra trạng thái](https://it4409-ex3-rbac-tra0.onrender.com/health).
+
 Giao diện nằm tại `/ex3-rbac/frontend/` trên GitHub Pages của repo IT4409. Giữ cấu hình tên miền hiện có. Sau khi dịch vụ API hoạt động, đặt URL HTTPS kèm `/api/v1` vào thẻ `pages-api-base` của `frontend/index.html`. Chạy `npm run build` và commit cả `frontend/app.js` cùng `frontend/vendor/` để Pages có đủ tệp tĩnh.
 
 Có thể chạy ứng dụng dưới dạng Web Service của Render với **Root Directory** là `ex3-rbac` khi mã nằm trong repo IT4409.
