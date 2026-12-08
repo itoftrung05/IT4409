@@ -282,8 +282,8 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-            "const { data: rows, meta } = pm.response.json();",
-            "pm.test('Meta đúng', () => { pm.expect(meta.page).to.eql(2); pm.expect(meta.limit).to.eql(3); pm.expect(meta.totalPages).to.eql(Math.ceil(meta.totalItems / 3)); pm.expect(rows.length).to.eql(Math.min(3, Math.max(0, meta.totalItems - 3))); });"
+              "const { data: rows, meta } = pm.response.json();",
+              "pm.test('Meta đúng', () => { pm.expect(meta.page).to.eql(2); pm.expect(meta.limit).to.eql(3); pm.expect(meta.totalPages).to.eql(Math.ceil(meta.totalItems / 3)); pm.expect(rows.length).to.eql(Math.min(3, Math.max(0, meta.totalItems - 3))); });"
             ]
           }
         }
@@ -634,6 +634,31 @@
       ]
     },
     {
+      "name": "T13 · Ghi thời điểm sau lần gán đầu",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{manager}}"
+          }
+        ],
+        "url": "{{base_url}}/users/{{target_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('assigned_at', pm.response.json().updatedAt);"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "T13b Gán auditor",
       "request": {
         "method": "PUT",
@@ -677,6 +702,31 @@
             "exec": [
               "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
               "pm.test('Auditor xuất hiện một lần', () => pm.expect(pm.response.json().data.filter(r => r.code === 'auditor').length).to.eql(1));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T13 · Gán lặp giữ nguyên updatedAt",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{manager}}"
+          }
+        ],
+        "url": "{{base_url}}/users/{{target_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Không đổi thời điểm cập nhật khi gán lặp', () => pm.expect(pm.response.json().updatedAt).to.eql(pm.collectionVariables.get('assigned_at')));"
             ]
           }
         }
@@ -1186,6 +1236,82 @@
             "exec": [
               "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
               "pm.test('MALFORMED_JSON', () => pm.expect(pm.response.json().error.code).to.eql('MALFORMED_JSON'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T24 · JSON đúng cú pháp nhưng sai kiểu body",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{manager}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/users",
+        "body": {
+          "mode": "raw",
+          "raw": "null",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('VALIDATION_ERROR', () => pm.expect(pm.response.json().error.code).to.eql('VALIDATION_ERROR'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T24 · Charset không được hỗ trợ",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "application/json; charset=iso-8859-1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/users",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('VALIDATION_ERROR', () => pm.expect(pm.response.json().error.code).to.eql('VALIDATION_ERROR'));"
             ]
           }
         }
