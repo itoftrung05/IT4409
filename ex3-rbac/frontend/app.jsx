@@ -11,13 +11,14 @@ const api = axios.create({
 api.interceptors.request.use(config => {
   if (config.url !== '/auth/tokens') {
     const token = sessionStorage.getItem(TOKEN);
+    config.rbacToken = token;
     if (token) config.headers.Authorization = 'Bearer ' + token;
   }
   return config;
 });
 
 api.interceptors.response.use(response => response, error => {
-  if (error.config?.url !== '/auth/tokens') {
+  if (error.config && error.config.url !== '/auth/tokens' && error.config.rbacToken === sessionStorage.getItem(TOKEN)) {
     if (error.response?.status === 401) {
       sessionStorage.removeItem(TOKEN);
       window.dispatchEvent(new Event('rbac:expired'));
@@ -633,6 +634,7 @@ function App() {
   const [toast, setToast] = useState(null);
   const [sessionError, setSessionError] = useState('');
   const timer = useRef();
+  const profileRequest = useRef(null);
 
   function notify(message, isError = false) {
     clearTimeout(timer.current);
@@ -641,28 +643,36 @@ function App() {
   }
 
   function logout(message = '') {
+    profileRequest.current?.abort();
     sessionStorage.removeItem(TOKEN);
     setMe(null);
     setTab('');
     setNotice(message);
     setToast(null);
     setSessionError('');
+    setLoading(false);
   }
 
   async function refreshProfile() {
-    if (!sessionStorage.getItem(TOKEN)) return;
+    const token = sessionStorage.getItem(TOKEN);
+    if (!token) return;
+    profileRequest.current?.abort();
+    const request = new AbortController();
+    profileRequest.current = request;
+    const isCurrent = () => !request.signal.aborted && sessionStorage.getItem(TOKEN) === token;
     setSessionError('');
     try {
-      const { data } = await api.get('/me');
-      setMe(data);
+      const { data } = await api.get('/me', { signal: request.signal });
+      if (isCurrent()) setMe(data);
     } catch (err) {
+      if (!isCurrent()) return;
       if (err.response?.status === 403) logout(errorText(err));
       else if (err.response?.status !== 401) {
         setSessionError(errorText(err));
         notify(errorText(err), true);
       }
     } finally {
-      setLoading(false);
+      if (isCurrent()) setLoading(false);
     }
   }
 
@@ -674,6 +684,7 @@ function App() {
     return () => {
       window.removeEventListener('rbac:expired', expired);
       window.removeEventListener('rbac:refresh', refreshProfile);
+      profileRequest.current?.abort();
       clearTimeout(timer.current);
     };
   }, []);
