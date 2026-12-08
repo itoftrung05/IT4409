@@ -80,6 +80,9 @@ export function handleError(error, req, res, next) {
   if (res.headersSent) return next(error);
   if (error.type === 'entity.parse.failed') error = new ApiError(400, 'MALFORMED_JSON', 'JSON không đúng cú pháp.');
   if (error.type === 'entity.too.large') error = new ApiError(400, 'VALIDATION_ERROR', 'Body vượt giới hạn 64 KB.');
+  if (['charset.unsupported', 'encoding.unsupported'].includes(error.type)) {
+    error = new ApiError(400, 'VALIDATION_ERROR', 'Định dạng mã hóa của body không được hỗ trợ.');
+  }
   if (error.name === 'ValidationError' && error.errors) {
     error = new ApiError(400, 'VALIDATION_ERROR', 'Dữ liệu đầu vào không hợp lệ.',
       Object.values(error.errors).map(field => issue(field.path, 'Giá trị không hợp lệ.')));

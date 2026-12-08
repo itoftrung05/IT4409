@@ -30,7 +30,7 @@ app.get('/health', (req, res) => {
 
 const api = express.Router();
 api.use((req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
-api.use(express.json({ limit: '64kb' }));
+api.use(express.json({ limit: '64kb', strict: false }));
 api.use(auth);
 api.use('/users', users);
 api.use('/roles', roles);
