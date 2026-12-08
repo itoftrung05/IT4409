@@ -22,7 +22,17 @@ auth.post('/auth/tokens', async (req, res) => {
   if (!user || !matches) fail(401, 'INVALID_CREDENTIALS', credentialsMessage);
   if (user.status === 'locked') fail(403, 'ACCOUNT_LOCKED', 'Tài khoản đã bị khóa.');
 
-  await User.updateOne({ _id: user._id }, { $set: { lastLoginAt: new Date() } });
+  const login = await User.updateOne(
+    { _id: user._id, email: user.email, status: 'active' },
+    { $set: { lastLoginAt: new Date() } },
+  );
+  if (!login.matchedCount) {
+    const current = await User.findById(user._id).select('email status');
+    if (current?.email === user.email && current.status === 'locked') {
+      fail(403, 'ACCOUNT_LOCKED', 'Tài khoản đã bị khóa.');
+    }
+    fail(401, 'INVALID_CREDENTIALS', credentialsMessage);
+  }
   const expiresIn = Number(process.env.JWT_EXPIRES_IN || 3600);
   const accessToken = jwt.sign({ sub: String(user._id) }, process.env.JWT_SECRET, { expiresIn, algorithm: 'HS256' });
   res.set('Cache-Control', 'no-store').json({ tokenType: 'Bearer', accessToken, expiresIn });
