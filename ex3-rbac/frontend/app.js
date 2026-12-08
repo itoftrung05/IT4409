@@ -8,12 +8,13 @@ const api = axios.create({
 api.interceptors.request.use((config) => {
   if (config.url !== "/auth/tokens") {
     const token = sessionStorage.getItem(TOKEN);
+    config.rbacToken = token;
     if (token) config.headers.Authorization = "Bearer " + token;
   }
   return config;
 });
 api.interceptors.response.use((response) => response, (error) => {
-  if (error.config?.url !== "/auth/tokens") {
+  if (error.config && error.config.url !== "/auth/tokens" && error.config.rbacToken === sessionStorage.getItem(TOKEN)) {
     if (error.response?.status === 401) {
       sessionStorage.removeItem(TOKEN);
       window.dispatchEvent(new Event("rbac:expired"));
@@ -81,27 +82,28 @@ function Login({ onLogin, notice }) {
   }
   return /* @__PURE__ */ React.createElement("main", { className: "login-shell" }, /* @__PURE__ */ React.createElement("section", { className: "login-form" }, /* @__PURE__ */ React.createElement("h1", null, "Qu\u1EA3n l\xFD ng\u01B0\u1EDDi d\xF9ng v\xE0 ph\xE2n quy\u1EC1n"), /* @__PURE__ */ React.createElement("h2", null, "\u0110\u0103ng nh\u1EADp"), /* @__PURE__ */ React.createElement("form", { onSubmit: submit }, /* @__PURE__ */ React.createElement(Field, { label: "Email" }, /* @__PURE__ */ React.createElement("input", { name: "email", type: "email", autoComplete: "username", placeholder: "ten@example.com", required: true })), /* @__PURE__ */ React.createElement(Field, { label: "M\u1EADt kh\u1EA9u" }, /* @__PURE__ */ React.createElement("input", { name: "password", type: "password", autoComplete: "current-password", placeholder: "Nh\u1EADp m\u1EADt kh\u1EA9u", required: true })), (error || notice) && /* @__PURE__ */ React.createElement("p", { role: "alert", className: "banner error" }, error || notice), /* @__PURE__ */ React.createElement("button", { className: "primary", disabled: busy }, busy ? "\u0110ang \u0111\u0103ng nh\u1EADp\u2026" : "\u0110\u0103ng nh\u1EADp"))));
 }
+const loadingList = { value: null, loading: true, error: "" };
 function useListing(path, params, revision, notify) {
   const key = JSON.stringify(params);
-  const [state, setState] = useState({ value: null, loading: true, error: "" });
+  const requestKey = JSON.stringify([path, key, revision]);
+  const [state, setState] = useState(null);
   useEffect(() => {
     const controller = new AbortController();
     async function load() {
-      setState((old) => ({ ...old, loading: true, error: "" }));
       try {
         const { data } = await api.get(path, { params: JSON.parse(key), signal: controller.signal });
-        if (!controller.signal.aborted) setState({ value: data, loading: false, error: "" });
+        if (!controller.signal.aborted) setState({ requestKey, value: data, loading: false, error: "" });
       } catch (err) {
         if (!controller.signal.aborted) {
-          setState({ value: null, loading: false, error: errorText(err) });
+          setState({ requestKey, value: null, loading: false, error: errorText(err) });
           if (err.response?.status === 403) notify(errorText(err), true);
         }
       }
     }
     void load();
     return () => controller.abort();
-  }, [path, key, revision]);
-  return state;
+  }, [path, key, requestKey]);
+  return state?.requestKey === requestKey ? state : loadingList;
 }
 function useDebouncedSearch() {
   const [draft, setDraft] = useState("");
@@ -120,7 +122,7 @@ function Pagination({ meta, page, setPage, limit, changeLimit }) {
   useEffect(() => {
     if (meta && page > max) setPage(max);
   }, [meta, max, page]);
-  return /* @__PURE__ */ React.createElement("footer", { className: "pagination" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", null, "D\xF2ng m\u1ED7i trang ", /* @__PURE__ */ React.createElement("select", { "aria-label": "D\xF2ng m\u1ED7i trang", value: limit, onChange: (event) => changeLimit(Number(event.target.value)) }, [5, 10, 20].map((size) => /* @__PURE__ */ React.createElement("option", { key: size }, size)))), /* @__PURE__ */ React.createElement("span", { className: "muted" }, "T\u1ED5ng ", meta?.totalItems ?? 0)), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("button", { disabled: page <= 1, "aria-label": "Trang tr\u01B0\u1EDBc", onClick: () => setPage(page - 1) }, "\u2039"), /* @__PURE__ */ React.createElement("span", null, "Trang ", Math.min(page, max), "/", max), /* @__PURE__ */ React.createElement("button", { disabled: page >= max, "aria-label": "Trang sau", onClick: () => setPage(page + 1) }, "\u203A")));
+  return /* @__PURE__ */ React.createElement("footer", { className: "pagination" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", null, "D\xF2ng m\u1ED7i trang ", /* @__PURE__ */ React.createElement("select", { "aria-label": "D\xF2ng m\u1ED7i trang", value: limit, onChange: (event) => changeLimit(Number(event.target.value)) }, [5, 10, 20].map((size) => /* @__PURE__ */ React.createElement("option", { key: size }, size)))), /* @__PURE__ */ React.createElement("span", { className: "muted" }, "T\u1ED5ng ", meta?.totalItems ?? 0)), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("button", { disabled: page <= 1, "aria-label": "Trang tr\u01B0\u1EDBc", onClick: () => setPage(page - 1) }, "\u2039"), /* @__PURE__ */ React.createElement("span", null, "Trang ", meta ? Math.min(page, max) + "/" + max : page), /* @__PURE__ */ React.createElement("button", { disabled: page >= max, "aria-label": "Trang sau", onClick: () => setPage(page + 1) }, "\u203A")));
 }
 async function allRoles() {
   const { data: first } = await api.get("/roles", { params: { limit: 100 } });
@@ -423,7 +425,7 @@ function RoleForm({ me, role, close, saved, missing, reload, notify }) {
       checked: selected.includes(permission.code),
       onChange: () => setSelected((ids) => toggleValue(ids, permission.code))
     }
-  ), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("code", null, permission.code), /* @__PURE__ */ React.createElement("small", null, permission.description)))))))), (error || catalogError) && /* @__PURE__ */ React.createElement("p", { className: "banner error", role: "alert" }, error || catalogError), /* @__PURE__ */ React.createElement(FormFooter, { close: () => !busy && close(), busy })));
+  ), /* @__PURE__ */ React.createElement("span", null, permission.description || permission.code))))))), (error || catalogError) && /* @__PURE__ */ React.createElement("p", { className: "banner error", role: "alert" }, error || catalogError), /* @__PURE__ */ React.createElement(FormFooter, { close: () => !busy && close(), busy })));
 }
 function Profile({ me }) {
   return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "page-heading" }, /* @__PURE__ */ React.createElement("h1", null, "H\u1ED3 s\u01A1 c\u1EE7a t\xF4i")), /* @__PURE__ */ React.createElement("section", { className: "panel profile" }, /* @__PURE__ */ React.createElement("div", { className: "profile-name" }, /* @__PURE__ */ React.createElement("span", { className: "avatar" }, initials(me.fullName)), /* @__PURE__ */ React.createElement("h2", null, me.fullName)), /* @__PURE__ */ React.createElement("dl", null, /* @__PURE__ */ React.createElement("dt", null, "Email"), /* @__PURE__ */ React.createElement("dd", null, me.email), /* @__PURE__ */ React.createElement("dt", null, "S\u1ED1 \u0111i\u1EC7n tho\u1EA1i"), /* @__PURE__ */ React.createElement("dd", null, me.phone ?? "Ch\u01B0a c\u1EADp nh\u1EADt"), /* @__PURE__ */ React.createElement("dt", null, "Vai tr\xF2"), /* @__PURE__ */ React.createElement("dd", null, /* @__PURE__ */ React.createElement(Tags, { roles: me.roles }))), /* @__PURE__ */ React.createElement("h3", null, "Quy\u1EC1n hi\u1EC7u l\u1EF1c"), me.permissions.length ? /* @__PURE__ */ React.createElement("div", { className: "tags" }, me.permissions.map((code) => /* @__PURE__ */ React.createElement("code", { className: "tag", key: code }, code))) : /* @__PURE__ */ React.createElement("p", { className: "muted" }, "T\xE0i kho\u1EA3n ch\u01B0a \u0111\u01B0\u1EE3c c\u1EA5p quy\u1EC1n qu\u1EA3n tr\u1ECB.")));
@@ -436,33 +438,42 @@ function App() {
   const [toast, setToast] = useState(null);
   const [sessionError, setSessionError] = useState("");
   const timer = useRef();
+  const profileRequest = useRef(null);
   function notify(message, isError = false) {
     clearTimeout(timer.current);
     setToast({ message, isError });
     timer.current = setTimeout(() => setToast(null), 4e3);
   }
   function logout(message = "") {
+    profileRequest.current?.abort();
     sessionStorage.removeItem(TOKEN);
     setMe(null);
     setTab("");
     setNotice(message);
     setToast(null);
     setSessionError("");
+    setLoading(false);
   }
   async function refreshProfile() {
-    if (!sessionStorage.getItem(TOKEN)) return;
+    const token = sessionStorage.getItem(TOKEN);
+    if (!token) return;
+    profileRequest.current?.abort();
+    const request = new AbortController();
+    profileRequest.current = request;
+    const isCurrent = () => !request.signal.aborted && sessionStorage.getItem(TOKEN) === token;
     setSessionError("");
     try {
-      const { data } = await api.get("/me");
-      setMe(data);
+      const { data } = await api.get("/me", { signal: request.signal });
+      if (isCurrent()) setMe(data);
     } catch (err) {
+      if (!isCurrent()) return;
       if (err.response?.status === 403) logout(errorText(err));
       else if (err.response?.status !== 401) {
         setSessionError(errorText(err));
         notify(errorText(err), true);
       }
     } finally {
-      setLoading(false);
+      if (isCurrent()) setLoading(false);
     }
   }
   useEffect(() => {
@@ -473,6 +484,7 @@ function App() {
     return () => {
       window.removeEventListener("rbac:expired", expired);
       window.removeEventListener("rbac:refresh", refreshProfile);
+      profileRequest.current?.abort();
       clearTimeout(timer.current);
     };
   }, []);

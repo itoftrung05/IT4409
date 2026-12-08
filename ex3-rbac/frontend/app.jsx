@@ -11,13 +11,14 @@ const api = axios.create({
 api.interceptors.request.use(config => {
   if (config.url !== '/auth/tokens') {
     const token = sessionStorage.getItem(TOKEN);
+    config.rbacToken = token;
     if (token) config.headers.Authorization = 'Bearer ' + token;
   }
   return config;
 });
 
 api.interceptors.response.use(response => response, error => {
-  if (error.config?.url !== '/auth/tokens') {
+  if (error.config && error.config.url !== '/auth/tokens' && error.config.rbacToken === sessionStorage.getItem(TOKEN)) {
     if (error.response?.status === 401) {
       sessionStorage.removeItem(TOKEN);
       window.dispatchEvent(new Event('rbac:expired'));
@@ -115,27 +116,29 @@ function Login({ onLogin, notice }) {
   </main>;
 }
 
+const loadingList = { value: null, loading: true, error: '' };
+
 function useListing(path, params, revision, notify) {
   const key = JSON.stringify(params);
-  const [state, setState] = useState({ value: null, loading: true, error: '' });
+  const requestKey = JSON.stringify([path, key, revision]);
+  const [state, setState] = useState(null);
   useEffect(() => {
     const controller = new AbortController();
     async function load() {
-      setState(old => ({ ...old, loading: true, error: '' }));
       try {
         const { data } = await api.get(path, { params: JSON.parse(key), signal: controller.signal });
-        if (!controller.signal.aborted) setState({ value: data, loading: false, error: '' });
+        if (!controller.signal.aborted) setState({ requestKey, value: data, loading: false, error: '' });
       } catch (err) {
         if (!controller.signal.aborted) {
-          setState({ value: null, loading: false, error: errorText(err) });
+          setState({ requestKey, value: null, loading: false, error: errorText(err) });
           if (err.response?.status === 403) notify(errorText(err), true);
         }
       }
     }
     void load();
     return () => controller.abort();
-  }, [path, key, revision]);
-  return state;
+  }, [path, key, requestKey]);
+  return state?.requestKey === requestKey ? state : loadingList;
 }
 
 function useDebouncedSearch() {
@@ -165,7 +168,7 @@ function Pagination({ meta, page, setPage, limit, changeLimit }) {
     </div>
     <div>
       <button disabled={page <= 1} aria-label="Trang trước" onClick={() => setPage(page - 1)}>‹</button>
-      <span>Trang {Math.min(page, max)}/{max}</span>
+      <span>Trang {meta ? Math.min(page, max) + '/' + max : page}</span>
       <button disabled={page >= max} aria-label="Trang sau" onClick={() => setPage(page + 1)}>›</button>
     </div>
   </footer>;
@@ -595,7 +598,7 @@ function RoleForm({ me, role, close, saved, missing, reload, notify }) {
             {permissions.map(permission => <label key={permission.code}>
               <input type="checkbox" disabled={role?.isSystem || !can(me, permission.code)} checked={selected.includes(permission.code)}
                 onChange={() => setSelected(ids => toggleValue(ids, permission.code))}/>
-              <span><code>{permission.code}</code><small>{permission.description}</small></span>
+              <span>{permission.description || permission.code}</span>
             </label>)}
           </div>
         </fieldset>)}
@@ -633,6 +636,7 @@ function App() {
   const [toast, setToast] = useState(null);
   const [sessionError, setSessionError] = useState('');
   const timer = useRef();
+  const profileRequest = useRef(null);
 
   function notify(message, isError = false) {
     clearTimeout(timer.current);
@@ -641,28 +645,36 @@ function App() {
   }
 
   function logout(message = '') {
+    profileRequest.current?.abort();
     sessionStorage.removeItem(TOKEN);
     setMe(null);
     setTab('');
     setNotice(message);
     setToast(null);
     setSessionError('');
+    setLoading(false);
   }
 
   async function refreshProfile() {
-    if (!sessionStorage.getItem(TOKEN)) return;
+    const token = sessionStorage.getItem(TOKEN);
+    if (!token) return;
+    profileRequest.current?.abort();
+    const request = new AbortController();
+    profileRequest.current = request;
+    const isCurrent = () => !request.signal.aborted && sessionStorage.getItem(TOKEN) === token;
     setSessionError('');
     try {
-      const { data } = await api.get('/me');
-      setMe(data);
+      const { data } = await api.get('/me', { signal: request.signal });
+      if (isCurrent()) setMe(data);
     } catch (err) {
+      if (!isCurrent()) return;
       if (err.response?.status === 403) logout(errorText(err));
       else if (err.response?.status !== 401) {
         setSessionError(errorText(err));
         notify(errorText(err), true);
       }
     } finally {
-      setLoading(false);
+      if (isCurrent()) setLoading(false);
     }
   }
 
@@ -674,6 +686,7 @@ function App() {
     return () => {
       window.removeEventListener('rbac:expired', expired);
       window.removeEventListener('rbac:refresh', refreshProfile);
+      profileRequest.current?.abort();
       clearTimeout(timer.current);
     };
   }, []);
