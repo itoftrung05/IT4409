@@ -1286,11 +1286,11 @@
         "header": [
           {
             "key": "Authorization",
-            "value": "application/json; charset=iso-8859-1"
+            "value": "Bearer {{manager}}"
           },
           {
             "key": "Content-Type",
-            "value": "application/json"
+            "value": "application/json; charset=iso-8859-1"
           }
         ],
         "url": "{{base_url}}/users",

@@ -16,9 +16,20 @@ Seed giữ nguyên các tài khoản đã tồn tại. Dùng một CSDL riêng c
 
 ## Kiểm thử
 
+Chờ `GET /health` trả `{"status":"ok"}` rồi chạy collection trên cơ sở dữ liệu đã seed. Trên Windows, dùng `npm.cmd` nếu PowerShell chặn script `npm.ps1`.
+
 Chạy `npm run test:api` sau khi khởi động ứng dụng và seed dữ liệu kiểm thử. Bộ test lấy thông tin tài khoản từ `.env`. Có thể đặt `API_BASE_URL` nếu chạy với URL khác. Khi dùng giao diện Postman, nhập `postman/Ex3-RBAC.postman_collection.json` và cấu hình bốn biến `base_url`, `admin_email`, `admin_password` và `demo_password`.
 
 T01–T24 kiểm tra mã HTTP, cấu trúc kết quả và các quy tắc RBAC. T15 tạo một tài khoản quản lý riêng để kiểm thử thu hồi quyền. Bộ test xóa mềm các tài khoản do nó tạo khi chạy hết.
+
+| Vai trò | Điểm cần kiểm tra trên giao diện |
+| --- | --- |
+| Super-admin | Có trang Người dùng và Vai trò, sửa được bộ quyền của vai trò tùy chỉnh. |
+| User-manager | Có nút Vai trò và Khóa, nút Khóa trên dòng của chính mình bị vô hiệu. |
+| Auditor | Xem được danh sách người dùng và vai trò. |
+| Member | Chỉ có tab Hồ sơ của tôi. |
+
+Đối chiếu trạng thái và mã lỗi trong response API khi chấm. Ví dụ, `WEAK_PASSWORD` và `FIELD_NOT_ALLOWED` nằm trong `error.details[].issue`, còn `error.code` là `VALIDATION_ERROR`.
 
 ## Triển khai
 
