@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: ex3-fullstack-rbac
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.20.0
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: "3600"
+      - key: MONGODB_URI
+        sync: false
+      - key: CORS_ORIGINS
+        value: ""
