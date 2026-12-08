@@ -598,7 +598,7 @@ function RoleForm({ me, role, close, saved, missing, reload, notify }) {
             {permissions.map(permission => <label key={permission.code}>
               <input type="checkbox" disabled={role?.isSystem || !can(me, permission.code)} checked={selected.includes(permission.code)}
                 onChange={() => setSelected(ids => toggleValue(ids, permission.code))}/>
-              <span><code>{permission.code}</code><small>{permission.description}</small></span>
+              <span>{permission.description || permission.code}</span>
             </label>)}
           </div>
         </fieldset>)}
